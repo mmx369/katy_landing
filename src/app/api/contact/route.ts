@@ -171,16 +171,17 @@ function buildSubmissionFingerprint(ip: string, contact: string, task: string) {
     .digest("hex");
 }
 
-function isDuplicateSubmission(fingerprint: string) {
+/** Reserves the fingerprint synchronously so concurrent identical submissions cannot both pass. */
+function reserveSubmission(fingerprint: string) {
   const now = Date.now();
   const seenAt = recentSubmissions.get(fingerprint);
 
   if (seenAt && now - seenAt < DUPLICATE_WINDOW_MS) {
-    return true;
+    return false;
   }
 
   recentSubmissions.set(fingerprint, now);
-  return false;
+  return true;
 }
 
 function cleanupMemoryStores() {
@@ -199,7 +200,6 @@ function cleanupMemoryStores() {
   }
 }
 
-// Built once per process: a fresh transport on every submission adds a needless SMTP handshake.
 let mailer: { transport: ReturnType<typeof nodemailer.createTransport>; from: string; to: string } | null = null;
 
 function getMailer() {
@@ -226,7 +226,7 @@ function getMailer() {
       requireTLS: true,
       auth: { user, pass },
       // Nodemailer waits two minutes by default; a blocked outbound port would hang the request.
-      connectionTimeout: 10_000,
+      connectionTimeout: 20_000,
       greetingTimeout: 10_000,
       socketTimeout: 20_000,
     }),
@@ -256,7 +256,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: messages.badOrigin }, { status: 403 });
     }
 
-    const body: unknown = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return NextResponse.json({ error: messages.badPayload }, { status: 400 });
+      }
+      throw error;
+    }
     const locale = readLocale(body);
     messages = commonContent[locale].api;
 
@@ -272,7 +280,7 @@ export async function POST(request: Request) {
     const payload = {
       ...body,
       name: normalizeValue(body.name),
-      company: normalizeValue(body.company ?? ""),
+      company: normalizeValue(body.company),
       task: body.task.trim(),
       contact: normalizeValue(body.contact),
       companyWebsite: normalizeValue(body.companyWebsite ?? ""),
@@ -303,11 +311,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: messages.disposableEmail }, { status: 400 });
     }
 
-    const fingerprint = buildSubmissionFingerprint(clientIp, payload.contact, payload.task);
-    if (isDuplicateSubmission(fingerprint)) {
-      return NextResponse.json({ error: messages.duplicate }, { status: 429 });
-    }
-
     const mailer = getMailer();
     if (!mailer) {
       console.error("[contact] SMTP не настроен: проверьте переменные окружения");
@@ -324,7 +327,7 @@ export async function POST(request: Request) {
     const companyLine = payload.company
       ? `<p><strong>Компания:</strong> ${escapeHtml(payload.company)}</p>`
       : "";
-    await mailer.transport.sendMail({
+    const message = {
       from: mailer.from,
       to: mailer.to,
       ...(replyToAddress ? { replyTo: replyToAddress } : {}),
@@ -358,7 +361,20 @@ export async function POST(request: Request) {
         <p><strong>Задача:</strong></p>
         <p>${escapeHtml(payload.task).replaceAll("\n", "<br />")}</p>
       `,
-    });
+    };
+
+    const fingerprint = buildSubmissionFingerprint(clientIp, payload.contact, payload.task);
+    if (!reserveSubmission(fingerprint)) {
+      return NextResponse.json({ error: messages.duplicate }, { status: 429 });
+    }
+
+    try {
+      await mailer.transport.sendMail(message);
+    } catch (error) {
+      // The message may still have been delivered; a rare duplicate email beats rejecting the retry.
+      recentSubmissions.delete(fingerprint);
+      throw error;
+    }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
