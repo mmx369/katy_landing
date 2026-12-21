@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
 
 const blobs = [
   {
@@ -24,25 +24,19 @@ const blobs = [
 ];
 
 export function AnimatedBackgroundBlobs() {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <div
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       aria-hidden="true"
     >
-      {blobs.map((blob) =>
-        shouldReduceMotion ? (
-          <div key={blob.className} className={blob.className} />
-        ) : (
-          <motion.div
-            key={blob.className}
-            className={blob.className}
-            animate={blob.animate}
-            transition={{ duration: blob.duration, repeat: Infinity, ease: "easeInOut" }}
-          />
-        )
-      )}
+      {blobs.map((blob) => (
+        <m.div
+          key={blob.className}
+          className={blob.className}
+          animate={blob.animate}
+          transition={{ duration: blob.duration, repeat: Infinity, ease: "easeInOut" }}
+        />
+      ))}
     </div>
   );
 }

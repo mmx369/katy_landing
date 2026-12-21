@@ -21,7 +21,7 @@ const ru = {
     eyebrow: "О нас",
     title: "Решаем бизнес-задачи через исследования.",
     description:
-      "Мы - небольшая команда опытных исследователей, которая помогает бизнесу понимать своих клиентов, продукт и рынок, чтобы принимать точные решения без лишней бюрократии.",
+      "Мы — небольшая команда опытных исследователей, которая помогает бизнесу понимать своих клиентов, продукт и рынок, чтобы принимать точные решения без лишней бюрократии.",
     points: [
       "Работаем на стыке маркетинга, продукта и пользовательского опыта.",
       "Говорим с бизнесом на одном языке и связываем выводы с управленческими решениями.",
@@ -34,7 +34,7 @@ const ru = {
       "Каждый проект ведут опытные исследователи, а senior-специалисты лично участвуют на всех этапах.",
   },
   businessGrowth: {
-    title: "Глубокое понимание клиентов - быстрые бизнес-результаты",
+    title: "Глубокое понимание клиентов — быстрые бизнес-результаты",
     lead: "Мы работаем с задачами роста и развития бизнеса:",
     tasks: [
       "Поиск правильных сегментов и точек роста продаж",
@@ -47,7 +47,7 @@ const ru = {
     outcome: "Каждое исследование заканчивается не отчетом, а рекомендациями.",
     valueLabel: "В чем наша ценность",
     valueText:
-      "Мы не просто проводим исследования - мы помогаем бизнесу находить ответы на ключевые вопросы.",
+      "Мы не просто проводим исследования — мы помогаем бизнесу находить ответы на ключевые вопросы.",
     focusText:
       "Фокус не на отчете, а на решениях, которые можно внедрять сразу после исследования.",
   },
@@ -180,7 +180,7 @@ const ru = {
     title: "Обсудим задачу и предложим рабочий исследовательский дизайн",
     description:
       "Опишите контекст бизнеса, ограничения и цель. Предложим подход, сроки и формат исследования без лишней бюрократии.",
-    hint: "Опишите задачу - предложим подход, сроки и формат исследования.",
+    hint: "Опишите задачу — предложим подход, сроки и формат исследования.",
     actionLabel: "Оставить заявку",
     actionHref: "/request",
   },
@@ -210,7 +210,7 @@ const en: typeof ru = {
     points: [
       "We work where marketing, product and user experience meet.",
       "We speak the language of business and tie findings to management decisions.",
-      "We do more than analyse behaviour - we turn research into action.",
+      "We do more than analyse behaviour — we turn research into action.",
     ],
     note: "We work fast, we go deep, and we skip the bureaucracy.",
     highlight:
@@ -219,7 +219,7 @@ const en: typeof ru = {
       "Every project is led by experienced researchers, with senior specialists personally involved at every stage.",
   },
   businessGrowth: {
-    title: "Deep customer understanding - fast business results",
+    title: "Deep customer understanding — fast business results",
     lead: "We work on business growth and development tasks:",
     tasks: [
       "Finding the right segments and sales growth points",
@@ -232,7 +232,7 @@ const en: typeof ru = {
     outcome: "Every study ends with recommendations, not with a report.",
     valueLabel: "Where our value lies",
     valueText:
-      "We do more than run research - we help businesses find answers to the questions that matter.",
+      "We do more than run research — we help businesses find answers to the questions that matter.",
     focusText:
       "The focus is not on the report, but on decisions you can implement right after the study.",
   },
@@ -366,7 +366,7 @@ const en: typeof ru = {
     title: "Let's discuss your task and propose a research design that works",
     description:
       "Describe your business context, constraints and goal. We will propose an approach, timing and research format without unnecessary bureaucracy.",
-    hint: "Describe the task - we will propose an approach, timing and research format.",
+    hint: "Describe the task — we will propose an approach, timing and research format.",
     actionLabel: "Submit a request",
     actionHref: "/request",
   },

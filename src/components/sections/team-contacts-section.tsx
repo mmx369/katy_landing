@@ -10,7 +10,6 @@ import { getLocale } from "@/lib/get-locale";
 export async function TeamContactsSection() {
   const locale = await getLocale();
   const { team } = homeContent[locale];
-  const phoneHref = `tel:${contactInfo.phone.replace(/\D/g, "")}`;
 
   return (
     <section className="py-12 sm:py-20">
@@ -79,7 +78,7 @@ export async function TeamContactsSection() {
                 </li>
                 <li>
                   {team.phoneLabel}{" "}
-                  <a href={phoneHref} className="font-medium text-[var(--color-midnight)]">
+                  <a href={contactInfo.phoneHref} className="font-medium text-[var(--color-midnight)]">
                     {contactInfo.phone}
                   </a>
                 </li>

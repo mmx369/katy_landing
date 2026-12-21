@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
@@ -31,6 +31,8 @@ interface FormState {
   task: string;
   contact: string;
 }
+
+const FIELD_ORDER: (keyof FormState)[] = ["name", "company", "task", "contact"];
 
 const initialState: FormState = {
   name: "",
@@ -72,6 +74,7 @@ export function ContactForm({
   const [sent, setSent] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const errors = useMemo(() => {
     return {
@@ -107,6 +110,8 @@ export function ContactForm({
     setSubmitError(null);
 
     if (hasErrors) {
+      const firstInvalidId = FIELD_ORDER.find((field) => errors[field]) ?? "consent";
+      formRef.current?.querySelector<HTMLElement>(`#${firstInvalidId}`)?.focus();
       return;
     }
 
@@ -153,12 +158,15 @@ export function ContactForm({
   };
 
   const showConsentError = consentTouched && !consentGiven;
+  const showError = (field: keyof FormState) => touched[field] && errors[field];
+  const errorProps = (field: keyof FormState) =>
+    showError(field) ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {};
 
   const inputClassName =
-    "mt-2 w-full rounded-2xl border border-[var(--color-border-strong)] bg-white/86 px-4 py-3 text-sm text-[var(--color-midnight)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]";
+    "mt-2 w-full rounded-2xl border border-[var(--color-border-strong)] bg-white/86 px-4 py-3 text-base text-[var(--color-midnight)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] sm:text-sm";
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className="space-y-5" onSubmit={handleSubmit} noValidate>
       <div>
         <label
           className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
@@ -188,6 +196,7 @@ export function ContactForm({
           name="name"
           value={form.name}
           onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+          {...errorProps("name")}
           onChange={(event) => handleChange("name", event.target.value)}
           className={inputClassName}
           placeholder={labels.namePlaceholder}
@@ -195,15 +204,15 @@ export function ContactForm({
           maxLength={NAME_MAX_LENGTH}
           required
         />
-        {touched.name && errors.name ? (
-          <p className="mt-2 text-xs text-[var(--color-error)]">{labels.nameError}</p>
+        {showError("name") ? (
+          <p id="name-error" className="mt-2 text-xs text-[var(--color-error)]">{labels.nameError}</p>
         ) : null}
       </div>
 
       <div>
         <label className="text-sm font-medium text-[var(--color-midnight)]" htmlFor="company">
-          {labels.companyLabel}
-          <span className="ml-1.5 font-normal text-[var(--color-muted-strong)]">
+          {labels.companyLabel}{" "}
+          <span className="font-normal text-[var(--color-muted-strong)]">
             {labels.companyOptional}
           </span>
         </label>
@@ -212,14 +221,15 @@ export function ContactForm({
           name="company"
           value={form.company}
           onBlur={() => setTouched((prev) => ({ ...prev, company: true }))}
+          {...errorProps("company")}
           onChange={(event) => handleChange("company", event.target.value)}
           className={inputClassName}
           placeholder={labels.companyPlaceholder}
           autoComplete="organization"
           maxLength={COMPANY_MAX_LENGTH}
         />
-        {touched.company && errors.company ? (
-          <p className="mt-2 text-xs text-[var(--color-error)]">{labels.companyError}</p>
+        {showError("company") ? (
+          <p id="company-error" className="mt-2 text-xs text-[var(--color-error)]">{labels.companyError}</p>
         ) : null}
       </div>
 
@@ -232,14 +242,15 @@ export function ContactForm({
           name="task"
           value={form.task}
           onBlur={() => setTouched((prev) => ({ ...prev, task: true }))}
+          {...errorProps("task")}
           onChange={(event) => handleChange("task", event.target.value)}
           className={`${inputClassName} min-h-34 resize-y`}
           placeholder={labels.taskPlaceholder}
           maxLength={TASK_MAX_LENGTH}
           required
         />
-        {touched.task && errors.task ? (
-          <p className="mt-2 text-xs text-[var(--color-error)]">{labels.taskError}</p>
+        {showError("task") ? (
+          <p id="task-error" className="mt-2 text-xs text-[var(--color-error)]">{labels.taskError}</p>
         ) : null}
       </div>
 
@@ -252,15 +263,15 @@ export function ContactForm({
           name="contact"
           value={form.contact}
           onBlur={() => setTouched((prev) => ({ ...prev, contact: true }))}
+          {...errorProps("contact")}
           onChange={(event) => handleChange("contact", event.target.value)}
           className={inputClassName}
           placeholder={labels.contactPlaceholder}
-          autoComplete="email"
           maxLength={CONTACT_MAX_LENGTH}
           required
         />
-        {touched.contact && errors.contact ? (
-          <p className="mt-2 text-xs text-[var(--color-error)]">{labels.contactError}</p>
+        {showError("contact") ? (
+          <p id="contact-error" className="mt-2 text-xs text-[var(--color-error)]">{labels.contactError}</p>
         ) : null}
       </div>
 
@@ -284,8 +295,8 @@ export function ContactForm({
               setConsentGiven(event.target.checked);
             }}
             onBlur={() => setConsentTouched(true)}
-            aria-invalid={showConsentError}
-            aria-describedby="consent-error"
+            aria-invalid={showConsentError || undefined}
+            aria-describedby={showConsentError ? "consent-error" : undefined}
             className="peer sr-only"
             required
           />

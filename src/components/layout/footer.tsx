@@ -9,7 +9,6 @@ import { localizePath, type Locale } from "@/lib/i18n";
 
 export function Footer({ locale }: { locale: Locale }) {
   const { footer, header } = commonContent[locale];
-  const phoneHref = `tel:${contactInfo.phone.replace(/\D/g, "")}`;
   const websiteHref = contactInfo.website.startsWith("http")
     ? contactInfo.website
     : `https://${contactInfo.website}`;
@@ -30,12 +29,12 @@ export function Footer({ locale }: { locale: Locale }) {
             <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
               {footer.sectionsTitle}
             </h2>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-4">
               {navigationItems[locale].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={localizePath(item.href, locale)}
-                    className="text-sm text-[var(--color-muted-strong)] transition hover:text-[var(--color-midnight)]"
+                    className="inline-block py-1 text-sm text-[var(--color-muted-strong)] transition hover:text-[var(--color-midnight)]"
                   >
                     {item.label}
                   </Link>
@@ -48,21 +47,21 @@ export function Footer({ locale }: { locale: Locale }) {
             <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
               {footer.contactsTitle}
             </h2>
-            <ul className="mt-4 space-y-2 text-sm text-[var(--color-muted-strong)]">
+            <ul className="mt-4 text-sm text-[var(--color-muted-strong)]">
               <li>
-                <a href={`mailto:${contactInfo.email}`} className="hover:text-[var(--color-midnight)]">
+                <a href={`mailto:${contactInfo.email}`} className="inline-block py-1 hover:text-[var(--color-midnight)]">
                   {contactInfo.email}
                 </a>
               </li>
               <li>
-                <a href={phoneHref} className="hover:text-[var(--color-midnight)]">
+                <a href={contactInfo.phoneHref} className="inline-block py-1 hover:text-[var(--color-midnight)]">
                   {contactInfo.phone}
                 </a>
               </li>
               <li>
                 <a
                   href={websiteHref}
-                  className="hover:text-[var(--color-midnight)]"
+                  className="inline-block py-1 hover:text-[var(--color-midnight)]"
                 >
                   {contactInfo.website}
                 </a>
@@ -70,7 +69,7 @@ export function Footer({ locale }: { locale: Locale }) {
               <li>
                 <Link
                   href={localizePath("/privacy", locale)}
-                  className="hover:text-[var(--color-midnight)]"
+                  className="inline-block py-1 hover:text-[var(--color-midnight)]"
                 >
                   {footer.privacyLabel}
                 </Link>

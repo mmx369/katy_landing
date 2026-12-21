@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { commonContent } from "./common.ts";
 import { contactContent } from "./contact.ts";
+import { errorPageContent } from "./error-page.ts";
 import { homeContent } from "./home.ts";
 import { knowledgeMethodTiles } from "./knowledge.ts";
 import { legalContent } from "./legal.ts";
@@ -14,6 +15,7 @@ import { solutionSections } from "./solutions.ts";
 const dictionaries = {
   common: commonContent,
   contact: contactContent,
+  errorPage: errorPageContent,
   home: homeContent,
   knowledge: knowledgeMethodTiles,
   legal: legalContent,

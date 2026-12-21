@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ReactNode } from "react";
 
 interface FadeInProps {
@@ -10,14 +10,8 @@ interface FadeInProps {
 }
 
 export function FadeIn({ children, delay = 0, className }: FadeInProps) {
-  const shouldReduceMotion = useReducedMotion();
-
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -25,6 +19,6 @@ export function FadeIn({ children, delay = 0, className }: FadeInProps) {
       transition={{ duration: 0.5, ease: "easeOut", delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { locales, localeMeta, localizePath, stripLocale, type Locale } from "@/lib/i18n";
 
@@ -107,7 +107,8 @@ export function LanguageOptions({
 export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listId = useId();
   const options = useLocaleOptions(currentLocale);
   const current = options.find((option) => option.isCurrent) ?? options[0];
 
@@ -123,9 +124,14 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
+      if (event.key !== "Escape") {
+        return;
       }
+
+      if (containerRef.current?.contains(document.activeElement)) {
+        triggerRef.current?.focus();
+      }
+      setIsOpen(false);
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
@@ -138,12 +144,21 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
   }, [isOpen]);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div
+      ref={containerRef}
+      className="relative"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+        }
+      }}
+    >
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        aria-haspopup="menu"
         aria-expanded={isOpen}
+        aria-controls={listId}
         aria-label={`${label}: ${current.name}`}
         className="chip-pill flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-2 text-sm font-semibold text-[var(--color-midnight-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]"
       >
@@ -153,19 +168,18 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
 
       <AnimatePresence>
         {isOpen ? (
-          <motion.ul
-            role="menu"
+          <m.ul
+            id={listId}
             aria-label={label}
-            initial={shouldReduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.97 }}
-            animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.97 }}
+            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             className="glass-panel absolute right-0 top-[calc(100%+0.5rem)] z-50 w-44 origin-top-right rounded-2xl p-1.5"
           >
             {options.map((option) => (
-              <li key={option.locale} role="none">
+              <li key={option.locale}>
                 <Link
-                  role="menuitem"
                   href={option.href}
                   hrefLang={option.htmlLang}
                   onClick={() => setIsOpen(false)}
@@ -182,7 +196,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
                 </Link>
               </li>
             ))}
-          </motion.ul>
+          </m.ul>
         ) : null}
       </AnimatePresence>
     </div>

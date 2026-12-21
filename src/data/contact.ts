@@ -1,9 +1,12 @@
 import type { Locale } from "@/lib/i18n";
 import type { TeamMember } from "@/types/content";
 
+const phone = "+7 (965) 296-32-49";
+
 export const contactInfo = {
   email: "ask@decode-research.ru",
-  phone: "+7 (965) 296-32-49",
+  phone,
+  phoneHref: `tel:+${phone.replace(/\D/g, "")}`,
   website: "decode-research.ru",
 };
 

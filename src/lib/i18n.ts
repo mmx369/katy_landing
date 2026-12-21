@@ -16,8 +16,8 @@ interface LocaleMeta {
 }
 
 export const localeMeta: Record<Locale, LocaleMeta> = {
-  ru: { name: "Русский", short: "RU", htmlLang: "ru", ogLocale: "ru_RU", hrefLang: "ru-RU" },
-  en: { name: "English", short: "EN", htmlLang: "en", ogLocale: "en_US", hrefLang: "en-US" },
+  ru: { name: "Русский", short: "RU", htmlLang: "ru", ogLocale: "ru_RU", hrefLang: "ru" },
+  en: { name: "English", short: "EN", htmlLang: "en", ogLocale: "en_US", hrefLang: "en" },
 };
 
 export function isLocale(value: string | undefined): value is Locale {
@@ -35,6 +35,12 @@ export function localizePath(path: string, locale: Locale): string {
 
   const normalized = pathname === "/" ? "" : pathname;
   return `/${locale}${normalized}${suffix}`;
+}
+
+/** Locale of a browser pathname; unprefixed paths belong to the default locale. */
+export function getPathnameLocale(pathname: string): Locale {
+  const [, first] = pathname.split("/");
+  return isLocale(first) ? first : defaultLocale;
 }
 
 /** Inverse of localizePath for a browser pathname: "/en/contacts" -> "/contacts". */

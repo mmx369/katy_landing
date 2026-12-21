@@ -29,7 +29,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactsPage() {
   const locale = await getLocale();
   const { contacts } = pageContent[locale];
-  const phoneHref = `tel:${contactInfo.phone.replace(/\D/g, "")}`;
 
   return (
     <>
@@ -59,7 +58,7 @@ export default async function ContactsPage() {
                   <li>
                     {contacts.phoneLabel}{" "}
                     <a
-                      href={phoneHref}
+                      href={contactInfo.phoneHref}
                       className="font-medium text-[var(--color-midnight)]"
                     >
                       {contactInfo.phone}

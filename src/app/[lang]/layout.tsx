@@ -4,6 +4,7 @@ import Script from "next/script";
 
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { commonContent } from "@/data/common";
 import { contactInfo } from "@/data/contact";
 import { navigationItems, RESEARCH_SOLUTIONS_HREF } from "@/data/navigation";
@@ -15,6 +16,7 @@ import { buildMetadata, localeUrl, siteUrl } from "@/lib/seo";
 import "../globals.css";
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+const MAIN_CONTENT_ID = "main-content";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -54,20 +56,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       {
         "@type": "Organization",
         name: "Decode Research",
-        ...(siteUrl ? { url: siteUrl, logo: `${siteUrl}/logo-decode-full.png` } : {}),
+        url: siteUrl,
+        logo: `${siteUrl}/logo-decode-full.png`,
         email: contactInfo.email,
         telephone: contactInfo.phone,
       },
-      ...(siteUrl
-        ? [
-            {
-              "@type": "WebSite",
-              name: "Decode Research",
-              url: localeUrl("/", locale),
-              inLanguage: localeMeta[locale].hrefLang,
-            },
-          ]
-        : []),
+      {
+        "@type": "WebSite",
+        name: "Decode Research",
+        url: localeUrl("/", locale),
+        inLanguage: localeMeta[locale].hrefLang,
+      },
     ],
   };
 
@@ -78,11 +77,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c") }}
         />
-        <div className="relative min-h-screen overflow-x-clip">
-          <Header locale={locale} items={navItems} labels={commonContent[locale].header} />
-          <main>{children}</main>
-          <Footer locale={locale} />
-        </div>
+        <a
+          href={`#${MAIN_CONTENT_ID}`}
+          className="sr-only rounded-full bg-white text-sm font-semibold text-[var(--color-accent-indigo)] shadow-[0_10px_30px_rgba(30,40,80,0.16)] focus:not-sr-only focus:px-4 focus:py-2 focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
+        >
+          {commonContent[locale].header.skipToContent}
+        </a>
+        <MotionProvider>
+          <div className="relative min-h-screen overflow-x-clip">
+            <Header locale={locale} items={navItems} labels={commonContent[locale].header} />
+            <main id={MAIN_CONTENT_ID} tabIndex={-1} className="focus:outline-none">
+              {children}
+            </main>
+            <Footer locale={locale} />
+          </div>
+        </MotionProvider>
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} />

@@ -22,7 +22,7 @@ export async function WorkflowSection() {
                 {workflow.title}
               </h2>
             </div>
-            <p className="hidden max-w-md text-right text-sm leading-relaxed text-[#8B7EFF] lg:block">
+            <p className="hidden max-w-md text-right text-sm leading-relaxed text-[var(--color-accent-violet)] lg:block">
               {workflow.motto.map((line, index) => (
                 <Fragment key={line}>
                   {index > 0 ? <br /> : null}

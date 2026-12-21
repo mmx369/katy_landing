@@ -15,7 +15,7 @@
   --color-accent-mint: #5ebcac;
   --color-border: rgba(20, 30, 60, 0.08);
   --color-border-strong: rgba(99, 102, 241, 0.2);
-  --color-focus: rgba(79, 70, 229, 0.45);
+  --color-focus: rgba(79, 70, 229, 0.85);
   --color-note: #f7f3fe;
   --color-error: #9e3d4f;
 }
@@ -292,10 +292,6 @@ h4 {
   backdrop-filter: blur(16px) saturate(140%);
 }
 
-.floating-soft {
-  animation: softFloat 6.2s ease-in-out infinite;
-}
-
 .liquid-orb {
   position: absolute;
   border-radius: 999px;
@@ -310,16 +306,6 @@ h4 {
   opacity: 0.18;
   border: 1px solid rgba(120, 130, 200, 0.42);
   border-radius: 999px;
-}
-
-@keyframes softFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
 }
 
 @keyframes heroPhotoDrift {

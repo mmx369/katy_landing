@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CTASection } from "@/components/sections/cta-section";
 import { KnowledgeBaseGrid } from "@/components/sections/knowledge-base-grid";
 import { PageHero } from "@/components/sections/page-hero";
 import { SectionContainer } from "@/components/ui/section-container";
@@ -36,6 +37,7 @@ export default async function KnowledgeBasePage() {
           <KnowledgeBaseGrid />
         </SectionContainer>
       </section>
+      <CTASection />
     </>
   );
 }

@@ -7,6 +7,7 @@ interface BaseButtonProps {
   variant?: ButtonVariant;
   className?: string;
   children: ReactNode;
+  onClick?: () => void;
 }
 
 interface LinkButtonProps extends BaseButtonProps {
@@ -38,7 +39,7 @@ export function Button(props: ButtonProps) {
 
   if (typeof linkProps.href === "string") {
     return (
-      <Link href={linkProps.href} className={className}>
+      <Link href={linkProps.href} className={className} onClick={props.onClick}>
         {props.children}
       </Link>
     );
@@ -50,6 +51,7 @@ export function Button(props: ButtonProps) {
       type={nativeProps.type ?? "button"}
       className={className}
       disabled={nativeProps.disabled}
+      onClick={props.onClick}
     >
       {props.children}
     </button>

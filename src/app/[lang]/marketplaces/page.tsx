@@ -94,6 +94,7 @@ export default async function MarketplacesPage() {
                             alt={block.imageAlt}
                             width={1800}
                             height={1000}
+                            sizes="(min-width: 1152px) 1024px, (min-width: 1024px) calc(100vw - 128px), (min-width: 640px) calc(100vw - 112px), 560px"
                             className="block h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.008]"
                           />
                         </div>

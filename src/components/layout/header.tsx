@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 
 import { SiteLogo } from "@/components/brand/site-logo";
@@ -39,7 +39,8 @@ function DesktopNavItem({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLAnchorElement>(null);
 
   const cancelClose = () => {
     if (closeTimer.current) {
@@ -66,9 +67,14 @@ function DesktopNavItem({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
+      if (event.key !== "Escape") {
+        return;
       }
+
+      if (containerRef.current?.contains(document.activeElement)) {
+        triggerRef.current?.focus();
+      }
+      setIsOpen(false);
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -93,10 +99,16 @@ function DesktopNavItem({
 
   return (
     <div
+      ref={containerRef}
       className="relative"
       onMouseEnter={open}
       onMouseLeave={scheduleClose}
-      onFocus={open}
+      onFocus={(event) => {
+        // Focus moving inside the item (e.g. back to the trigger on Escape) must not reopen it.
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          open();
+        }
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setIsOpen(false);
@@ -104,6 +116,7 @@ function DesktopNavItem({
       }}
     >
       <Link
+        ref={triggerRef}
         href={localizePath(item.href, locale)}
         aria-current={isActive ? "page" : undefined}
         aria-expanded={isOpen}
@@ -121,11 +134,11 @@ function DesktopNavItem({
 
       <AnimatePresence>
         {isOpen ? (
-          <motion.ul
+          <m.ul
             aria-label={item.label}
-            initial={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
-            animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.14, ease: "easeOut" }}
             className="submenu-panel absolute left-0 top-full z-50 mt-2 w-max min-w-full max-w-[24rem] rounded-2xl p-2"
           >
@@ -144,7 +157,7 @@ function DesktopNavItem({
                 </Link>
               </li>
             ))}
-          </motion.ul>
+          </m.ul>
         ) : null}
       </AnimatePresence>
     </div>
@@ -243,20 +256,26 @@ export function Header({ locale, items, labels }: HeaderProps) {
   };
 
   const isActive = (href: string) => {
-    const [path] = href.split("#");
+    const [path, hash] = href.split("#");
+
+    // An in-page anchor ("/#about") points at a section, so it is never the current page.
+    if (hash !== undefined) {
+      return false;
+    }
+
     const route = path.replace(/\/$/, "") || "/";
 
     return route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`);
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.6)] bg-[rgba(255,255,255,0.65)] shadow-[0_10px_30px_rgba(30,40,80,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-[18px]">
+    <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.6)] bg-[rgba(255,255,255,0.9)] shadow-[0_10px_30px_rgba(30,40,80,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-[18px]">
       <SectionContainer className="py-1.5">
         <div className="flex min-h-[60px] items-center justify-between gap-3">
           <SiteLogo
             size="xs"
             variant="full"
-            priority
+            eager
             onNavigate={closeMenu}
             href={localizePath("/", locale)}
             label={labels.logoLabel}
@@ -274,25 +293,30 @@ export function Header({ locale, items, labels }: HeaderProps) {
               />
             ))}
           </nav>
-          <div className="hidden items-center gap-2.5 xl:flex">
-            <LanguageSwitcher currentLocale={locale} label={labels.languageLabel} />
-            <Button
-              href={localizePath("/request", locale)}
-              className="whitespace-nowrap px-4 py-2.5 text-sm"
+          <div className="flex items-center gap-2.5">
+            <div className="hidden xl:block">
+              <LanguageSwitcher currentLocale={locale} label={labels.languageLabel} />
+            </div>
+            <div className="hidden md:block">
+              <Button
+                href={localizePath("/request", locale)}
+                onClick={closeMenu}
+                className="whitespace-nowrap px-4 py-2.5 text-sm"
+              >
+                {labels.ctaLabel}
+              </Button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((current) => !current)}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[rgba(255,255,255,0.76)] bg-[rgba(255,255,255,0.72)] text-[var(--color-midnight-soft)] shadow-[0_8px_18px_rgba(20,30,60,0.08)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] xl:hidden"
+              aria-label={isMenuOpen ? labels.closeMenu : labels.openMenu}
+              aria-controls="mobile-main-menu"
+              aria-expanded={isMenuOpen}
             >
-              {labels.ctaLabel}
-            </Button>
+              {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen((current) => !current)}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[rgba(255,255,255,0.76)] bg-[rgba(255,255,255,0.72)] text-[var(--color-midnight-soft)] shadow-[0_8px_18px_rgba(20,30,60,0.08)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] xl:hidden"
-            aria-label={isMenuOpen ? labels.closeMenu : labels.openMenu}
-            aria-controls="mobile-main-menu"
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
         </div>
         {isMenuOpen ? (
           <nav
@@ -318,6 +342,15 @@ export function Header({ locale, items, labels }: HeaderProps) {
                 label={labels.languageLabel}
                 onNavigate={closeMenu}
               />
+            </div>
+            <div className="mt-2 md:hidden">
+              <Button
+                href={localizePath("/request", locale)}
+                onClick={closeMenu}
+                className="w-full text-center"
+              >
+                {labels.ctaLabel}
+              </Button>
             </div>
           </nav>
         ) : null}

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 interface SiteLogoProps {
   linked?: boolean;
-  priority?: boolean;
+  eager?: boolean;
   onNavigate?: () => void;
   className?: string;
   size?: "xs" | "sm" | "md";
@@ -33,7 +33,7 @@ const srcMap = {
 
 export function SiteLogo({
   linked = true,
-  priority = false,
+  eager = false,
   onNavigate,
   className,
   size = "md",
@@ -51,7 +51,7 @@ export function SiteLogo({
       height={height}
       className={`inline-block h-auto max-w-none ${className ?? ""}`}
       style={{ width: `${width}px` }}
-      priority={priority}
+      loading={eager ? "eager" : undefined}
     />
   );
 

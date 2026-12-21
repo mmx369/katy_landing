@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { FadeIn } from "@/components/motion/fade-in";
+import { CTASection } from "@/components/sections/cta-section";
 import { PageHero } from "@/components/sections/page-hero";
 import { SolutionSectionCard } from "@/components/sections/solution-section-card";
 import { SectionContainer } from "@/components/ui/section-container";
@@ -71,6 +72,7 @@ export default async function ResearchSolutionsPage() {
           </div>
         </SectionContainer>
       </section>
+      <CTASection />
     </>
   );
 }
