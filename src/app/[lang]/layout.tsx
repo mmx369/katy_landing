@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
+import Script from "next/script";
 
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -12,6 +13,8 @@ import { getLocale } from "@/lib/get-locale";
 import { localeMeta, locales } from "@/lib/i18n";
 import { buildMetadata, localeUrl, siteUrl } from "@/lib/seo";
 import "../globals.css";
+
+const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -80,6 +83,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main>{children}</main>
           <Footer locale={locale} />
         </div>
+        {gaId && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} />
+            <Script id="google-analytics">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(gaId)});`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

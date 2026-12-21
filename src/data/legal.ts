@@ -117,7 +117,7 @@ const ru = {
       title: "10. Файлы cookie и аналитика",
       paragraphs: [
         "Сайт может использовать технические файлы cookie, необходимые для его работы.",
-        "На дату настоящей редакции Политики системы веб-аналитики и рекламные технологии сбора данных о посетителях на сайте не используются. В случае их подключения соответствующие сведения будут внесены в настоящую Политику.",
+        "На сайте используется сервис веб-аналитики Google Analytics (Google LLC, США). С помощью файлов cookie сервис собирает сведения о посещениях: просмотренные страницы, источник перехода, тип устройства и браузера, приблизительное местоположение. Эти сведения используются в обобщенном виде для анализа посещаемости и улучшения сайта и могут обрабатываться на серверах за пределами Российской Федерации.",
         "Пользователь может ограничить использование cookie в настройках браузера. Ограничение технически необходимых cookie может повлиять на работу сайта.",
       ],
     },
@@ -257,7 +257,7 @@ const en: typeof ru = {
       title: "10. Cookies and analytics",
       paragraphs: [
         "The website may use technical cookies that are necessary for it to operate.",
-        "As at the date of this version of the Policy, no web analytics systems or advertising technologies for collecting visitor data are used on the website. Should any be introduced, the corresponding information will be added to this Policy.",
+        "The website uses the Google Analytics web analytics service (Google LLC, USA). Using cookies, the service collects information about visits: pages viewed, referral source, device and browser type, and approximate location. This information is used in aggregate form to analyse traffic and improve the website and may be processed on servers outside the Russian Federation.",
         "The user may restrict the use of cookies in their browser settings. Restricting technically necessary cookies may affect how the website works.",
       ],
     },
